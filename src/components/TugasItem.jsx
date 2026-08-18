@@ -1,13 +1,11 @@
-function TugasItem({
-  item, 
-  editId, 
-  editTeks,
-  setEditTeks, 
-  onEdit, 
-  onSimpan, 
-  onBatal, 
-  onHapus 
-}) {
+import { useContext } from 'react'
+import { TugasContext } from '../context/TugasContext'
+
+// Ambil fungsi CRUD langsung dari context — tanpa props drilling
+function TugasItem({ item }) {
+  const { editId, editTeks, setEditTeks, mulaiEdit, simpanEdit, batalEdit, hapus } =
+    useContext(TugasContext)
+
   const isEditing = editId === item.id
 
   return (
@@ -17,18 +15,18 @@ function TugasItem({
           <input
             value={editTeks}
             onChange={(e) => setEditTeks(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && onSimpan(item.id)}
+            onKeyDown={(e) => e.key === 'Enter' && simpanEdit(item.id)}
             className="flex-1 px-3 py-2 rounded-lg border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
             autoFocus
           />
           <button
-            onClick={() => onSimpan(item.id)}
+            onClick={() => simpanEdit(item.id)}
             className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg cursor-pointer transition"
           >
             Simpan
           </button>
           <button
-            onClick={onBatal}
+            onClick={batalEdit}
             className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded-lg cursor-pointer transition"
           >
             Batal
@@ -38,13 +36,13 @@ function TugasItem({
         <>
           <span className="flex-1 text-gray-700">{item.teks}</span> 
           <button
-            onClick={() => onEdit(item)}
+            onClick={() => mulaiEdit(item)}
             className="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-700 text-sm font-medium rounded-lg cursor-pointer transition"
           >
             Edit
           </button>
           <button
-            onClick={() => onHapus(item.id)}
+            onClick={() => hapus(item.id)}
             className="px-4 py-2 bg-red-100 hover:bg-red-200 text-red-600 text-sm font-medium rounded-lg cursor-pointer transition"
           >
             Hapus
