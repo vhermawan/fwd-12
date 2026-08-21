@@ -1,127 +1,94 @@
 import { useState } from 'react'
-import TugasList from './components/TugasList'
+import ProductList from './pages/ProductList'
+import ProductDetail from './pages/ProductDetail'
+import StudentList from './pages/StudentList'
+import AssignmentList from './pages/AssignmentList'
+import CourseList from './pages/CourseList'
+import QuizBank from './pages/QuizBank'
+
+// Daftar menu navigasi
+const MENU = [
+  { key: 'produk', label: 'Produk' },
+  { key: 'siswa', label: 'Siswa' },
+  { key: 'tugas', label: 'Tugas' },
+  { key: 'materi', label: 'Materi' },
+  { key: 'quiz', label: 'Quiz' },
+]
 
 function App() {
-  const [tugas, setTugas] = useState([
-    { id: 1, teks: 'Belajar React' },
-    { id: 2, teks: 'Ngoding CRUD' },
-    { id: 3, teks: 'Ngoding CRUD' },
-  ])
+  // State untuk navigasi halaman
+  const [activePage, setActivePage] = useState('produk')
+  // State untuk detail produk (null = tampilkan list)
+  const [productId, setProductId] = useState(null)
 
-  const [teks, setTeks] = useState('')
-  const [editId, setEditId] = useState(null)
-  const [editTeks, setEditTeks] = useState('')
+  // Render halaman sesuai menu yang dipilih
+  function renderPage() {
+    switch (activePage) {
+      case 'produk':
+        // Kalau productId ada, tampilkan detail. Kalau tidak, tampilkan list.
+        if (productId) {
+          return (
+            <ProductDetail
+              id={productId}
+              onBack={() => setProductId(null)}
+            />
+          )
+        }
+        return <ProductList onDetail={(id) => setProductId(id)} />
 
-  function tambah() {
-    if (teks.trim() === '') {
-      alert('Tugas tidak boleh kosong')
-      return;
+      case 'siswa':
+        return <StudentList />
+
+      case 'tugas':
+        return <AssignmentList />
+
+      case 'materi':
+        return <CourseList />
+
+      case 'quiz':
+        return <QuizBank />
+
+      default:
+        return <p>Halaman tidak ditemukan</p>
     }
-    
-    // shorthand js
-    // const baru = { id: Date.now(), teks }
-    
-    const baru = { id: Date.now(), teks: teks }
-    setTugas([...tugas ,baru])
-
-    // alurnya spt ini
-    // setTugas([
-    //   { id: 1, teks: 'Belajar React' },
-    //   { id: 2, teks: 'Ngoding CRUD' },
-    //   { id: 3, teks: 'Ngoding CRUD' },
-    //   { id: Date.now(), teks: teks }
-    // ])
-
-    setTeks('')
-  }
-
-  function mulaiEdit(item) {
-    setEditId(item.id)
-    setEditTeks(item.teks)
-  }
-
-  function simpanEdit(id) {
-    console.log(id, editTeks)
-    setTugas(
-      tugas.map((t) => (t.id === id ? { ...t, teks: editTeks } : t))
-    )
-    {/* 
-      alur flow:
-      1. tugas di jejerin:
-       a. { id: 1, teks: 'Belajar React' },
-       b. { id: 2, teks: 'Ngoding CRUD' },
-       c. { id: 3, teks: 'Ngoding CRUD' },
-      2. cek id masing", 1,2,3
-      3. id = 1, apakah sama dengan t.id
-      4. ketika sama maka objectnya di replace dengan data baru
-         { ...t, teks: editTeks } 
-      5. kalau engga ketemu maka dia dibiarin aja
-      6. kalau udah di set ke tugas
-    ) */}
-    setEditId(null)
-    setEditTeks('')
-  }
-
-  function hapus(id) {
-    setTugas(tugas.filter((t) => t.id !== id))
-    {/* 
-      alur flow:
-      1. kirim parameter id 1
-      2. tugas difilter yang mana yg bukan id 1
-      3. dua data, id 2 dan id 3
-      4. kalau udah di set ke tugas
-    ) */}
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100 py-10 px-4">
-      <div className="max-w-lg mx-auto">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2 text-center">
-          Daftar Tugas
-        </h1>
-        <p className="text-gray-500 text-center mb-8">
-          Kelola tugas harianmu dengan mudah
-        </p>
-
-        {/* CREATE */}
-        <div className="flex gap-2 mb-6">
-          <input
-            value={teks}
-            onChange={(e) => setTeks(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && tambah()}
-            placeholder="Tulis tugas baru..."
-            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition"
-          />
-          <button
-            onClick={tambah}
-            className="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl shadow-sm cursor-pointer transition"
-          >
-            Tambah
-          </button>
+    <div className="min-h-screen bg-gray-100">
+      {/* Header */}
+      <header className="bg-white shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold text-gray-800">Belajar Integrasi API</h1>
+          <p className="text-gray-500 text-sm">Marketplace + LMS</p>
         </div>
+      </header>
 
-        {/* READ + UPDATE + DELETE */}
-        {tugas.length === 0 ? (
-          <p className="text-center text-gray-400 py-8">
-            Belum ada tugas. Yuk tambah!
-          </p>
-        ) : (
-          <TugasList
-            tugas={tugas}
-            editId={editId}
-            editTeks={editTeks}
-            setEditTeks={setEditTeks}
-            onEdit={mulaiEdit}
-            onSimpan={simpanEdit}
-            onBatal={() => setEditId(null)}
-            onHapus={hapus}
-          />
-        )}
+      {/* Navigasi */}
+      <nav className="bg-white border-b">
+        <div className="max-w-4xl mx-auto px-4 flex gap-1 overflow-x-auto">
+          {MENU.map((m) => (
+            <button
+              key={m.key}
+              onClick={() => {
+                setActivePage(m.key)
+                setProductId(null) // Reset detail saat pindah menu
+              }}
+              className={`px-4 py-3 text-sm font-medium cursor-pointer ${
+                activePage === m.key
+                  ? 'text-blue-600 border-b-2 border-blue-600'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </nav>
 
-        <p className="text-center text-sm text-gray-400 mt-8">
-          {tugas.length} tugas tercatat
-        </p>
-      </div>
+      {/* Konten */}
+      <main className="max-w-4xl mx-auto px-4 py-6">
+        {renderPage()}
+      </main>
     </div>
   )
 }
